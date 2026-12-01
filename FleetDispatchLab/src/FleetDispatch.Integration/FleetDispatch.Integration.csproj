@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ЛР5: інтеграційний модуль одержувача (захисний шар, ACL) -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FleetDispatch.Domain\FleetDispatch.Domain.csproj" />
+    <ProjectReference Include="..\FleetDispatch.Application\FleetDispatch.Application.csproj" />
+  </ItemGroup>
+
+</Project>
