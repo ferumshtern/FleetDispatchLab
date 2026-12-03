@@ -20,8 +20,8 @@ public sealed class MedicalExamHandlerTests
     {
         var session = new MemorySession(TestFixture.Reserved());
         var clock = new StubClock(BaseTime);
-        var service = new DispatchService(session, session, new StubActorContext(TestFixture.Dispatcher), clock);
-        return (session, new MedicalExamHandler(service, clock));
+        var service = new ClearanceIntakeService(session, session, session, clock);   // сховище, Inbox і фіксація — одна сесія
+        return (session, new MedicalExamHandler(service, session, clock));
     }
 
     // JSON формує справжній відправник (контекст Медичний допуск): огляд о 07:40, придатний
@@ -49,6 +49,7 @@ public sealed class MedicalExamHandlerTests
         Assert.Equal(2, stored.Revision);                             // було одне збереження
         Assert.True(stored.Vehicle.CurrentMedicalClearance!.IsFit);   // "FIT" перекладено в IsFit = true
         Assert.Equal(BaseTime.AddMinutes(-20), stored.Vehicle.CurrentMedicalClearance.ExaminedAt);   // час факту
+        Assert.Equal(1, session.InboxCount);   // запис Inbox зафіксовано разом з ефектом
     }
 
     // Тест 2. Порушення контракту не змінює стан.
@@ -69,6 +70,7 @@ public sealed class MedicalExamHandlerTests
         var stored = (await session.FindAsync(TestFixture.DefaultVehicleId))!;
         Assert.Equal(1, stored.Revision);                        // збереження не було
         Assert.Null(stored.Vehicle.CurrentMedicalClearance);     // допуск не записано
+        Assert.Equal(0, session.InboxCount);   // запису Inbox теж немає
     }
 
     // Тест 3. Точний повтор не застосовується вдруге.
@@ -87,6 +89,7 @@ public sealed class MedicalExamHandlerTests
         // Перевірка
         Assert.Equal(Receipt.Duplicate, receipt);                                              
         Assert.Equal(2, (await session.FindAsync(TestFixture.DefaultVehicleId))!.Revision); 
+        Assert.Equal(1, session.InboxCount);   // запис Inbox один
     }
 
     // Тест 4. Той самий MessageId з іншим змістом — конфлікт.
@@ -109,6 +112,7 @@ public sealed class MedicalExamHandlerTests
         var stored = (await session.FindAsync(TestFixture.DefaultVehicleId))!;
         Assert.Equal(2, stored.Revision);
         Assert.True(stored.Vehicle.CurrentMedicalClearance!.IsFit);
+        Assert.Equal(1, session.InboxCount);  // Inbox не змінився
     }
 
     // Тест 5. Предметна відмова агрегату нічого не фіксує.
@@ -126,5 +130,6 @@ public sealed class MedicalExamHandlerTests
         var stored = (await session.FindAsync(TestFixture.DefaultVehicleId))!;
         Assert.Equal(1, stored.Revision);
         Assert.Null(stored.Vehicle.CurrentMedicalClearance);
+        Assert.Equal(0, session.InboxCount);  // відхилене повідомлення не записано в Inbox
     }
 }

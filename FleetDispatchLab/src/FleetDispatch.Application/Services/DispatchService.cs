@@ -39,37 +39,4 @@ public sealed class DispatchService(
         return new OpenWaybillResult(waybillId, loaded.Vehicle.Events.ToList());
     }
 
-    // ЛР5: застосування медогляду з контексту Медичний допуск (дані вже в локальних типах)
-    public async Task RecordMedicalClearanceAsync(VehicleId vehicleId, MedicalClearance clearance, Actor medic)
-    {
-        ArgumentNullException.ThrowIfNull(vehicleId);
-
-        // 1. Завантаження
-        var loaded = await vehicles.FindAsync(vehicleId)
-            ?? throw new KeyNotFoundException($"Автомобіль '{vehicleId.Value}' не знайдено.");
-
-        // 2. Предметне рішення (роль, стан Reserved, водій броні — перевіряє агрегат)
-        loaded.Vehicle.RecordMedicalClearance(medic, clearance, clock.Now);
-
-        // 3. Підготовка і фіксація
-        vehicles.Stage(loaded.Vehicle, loaded.Revision);
-        await unitOfWork.SaveChangesAsync();
-    }
-
-    // ЛР5: застосування техогляду з контексту Технічний контроль (дані вже в локальних типах)
-    public async Task RecordTechnicalClearanceAsync(VehicleId vehicleId, TechnicalClearance clearance, Actor mechanic)
-    {
-        ArgumentNullException.ThrowIfNull(vehicleId);
-
-        // 1. Завантаження
-        var loaded = await vehicles.FindAsync(vehicleId)
-            ?? throw new KeyNotFoundException($"Автомобіль '{vehicleId.Value}' не знайдено.");
-
-        // 2. Предметне рішення (роль механіка, стан Reserved — перевіряє агрегат)
-        loaded.Vehicle.RecordTechnicalClearance(mechanic, clearance, clock.Now);
-
-        // 3. Підготовка і фіксація
-        vehicles.Stage(loaded.Vehicle, loaded.Revision);
-        await unitOfWork.SaveChangesAsync();
-    }
 }

@@ -14,7 +14,7 @@ public sealed record TimeWindow
         EndAt = endAt;
     }
 
-    // ЛР4: виправлено — перевіряє перетин з 00:00–05:00 кожної доби (ловить і 23:00–06:00)
+    // виправлено — перевіряє перетин з 00:00–05:00 кожної доби (ловить і 23:00–06:00)
     public bool TouchesCurfewHours()
     {
         var end = EndAt.ToOffset(StartAt.Offset);

@@ -6,7 +6,7 @@ using FleetDispatch.Domain.Model.ValueObjects;
 namespace FleetDispatch.Infrastructure.Persistence;
 
 // сховище в пам'яті
-public sealed class MemorySession : IServiceVehicleRepository, IUnitOfWork
+public sealed partial class MemorySession : IServiceVehicleRepository, IUnitOfWork
 {
     // Зафіксовані дані
     private readonly Dictionary<string, (ServiceVehicleState State, long Revision)> rows = [];
@@ -40,10 +40,20 @@ public sealed class MemorySession : IServiceVehicleRepository, IUnitOfWork
         staged[vehicle.Id.Value] = (vehicle.ToState(), expectedRevision);
     }
 
+    // імітація збою перед фіксацією (скільки наступних SaveChangesAsync зірвати)
+    public int FailNextCommits { get; set; }
+
     public Task SaveChangesAsync()
     {
         try
         {
+            // збій до запису — нічого не фіксується, підготовлене відкидається у finally
+            if (FailNextCommits > 0)
+            {
+                FailNextCommits--;
+                throw new IOException("Імітація збою перед локальною фіксацією.");
+            }
+
             // 1. Перевірка ревізій
             foreach (var (key, change) in staged)
             {
@@ -58,11 +68,15 @@ public sealed class MemorySession : IServiceVehicleRepository, IUnitOfWork
             foreach (var (key, change) in staged)
                 rows[key] = (change.State, change.ExpectedRevision + 1);
 
+            // записи Inbox фіксуються в тому самому кроці, що й стан машини
+            CommitInbox();
+
             return Task.CompletedTask;
         }
         finally
         {
             staged.Clear();
+            stagedInbox.Clear();   
         }
     }
 }

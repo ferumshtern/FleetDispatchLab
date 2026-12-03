@@ -18,8 +18,8 @@ public sealed class TechnicalCheckHandlerTests
     {
         var session = new MemorySession(TestFixture.Reserved());
         var clock = new StubClock(BaseTime);
-        var service = new DispatchService(session, session, new StubActorContext(TestFixture.Dispatcher), clock);
-        return (session, new TechnicalCheckHandler(service, clock));
+        var service = new ClearanceIntakeService(session, session, session, clock);  
+        return (session, new TechnicalCheckHandler(service, session, clock));
     }
 
     // JSON формує справжній відправник (контекст Технічний контроль): 07:45, 45200 км, справний

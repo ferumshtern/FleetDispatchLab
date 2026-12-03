@@ -19,7 +19,8 @@ public sealed class TwoClearancesFlowTests
         var session = new MemorySession(TestFixture.Reserved());
         var clock = new StubClock(BaseTime);
         var service = new DispatchService(session, session, new StubActorContext(TestFixture.Dispatcher), clock);
-        return (session, service, new MedicalExamHandler(service, clock), new TechnicalCheckHandler(service, clock));
+        var intake = new ClearanceIntakeService(session, session, session, clock);   // прийом допусків
+        return (session, service, new MedicalExamHandler(intake, session, clock), new TechnicalCheckHandler(intake, session, clock));
     }
 
     // Повідомлення від Медичного допуску

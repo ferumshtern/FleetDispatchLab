@@ -22,10 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FleetDispatch.Domain\FleetDispatch.Domain.csproj" />
-    <!-- ЛР4 -->
     <ProjectReference Include="..\..\src\FleetDispatch.Application\FleetDispatch.Application.csproj" />
     <ProjectReference Include="..\..\src\FleetDispatch.Infrastructure\FleetDispatch.Infrastructure.csproj" />
-    <!-- ЛР5 -->
     <ProjectReference Include="..\..\src\FleetDispatch.Integration\FleetDispatch.Integration.csproj" />
     <ProjectReference Include="..\..\src\MedicalAdmission\MedicalAdmission.csproj" />
     <ProjectReference Include="..\..\src\TechnicalControl\TechnicalControl.csproj" />

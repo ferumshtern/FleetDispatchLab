@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
@@ -9,6 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\FleetDispatch.Domain\FleetDispatch.Domain.csproj" />
     <ProjectReference Include="..\FleetDispatch.Application\FleetDispatch.Application.csproj" />
+    <ProjectReference Include="..\FleetDispatch.Integration\FleetDispatch.Integration.csproj" />
+    <ProjectReference Include="..\MedicalAdmission\MedicalAdmission.csproj" />
+    <ProjectReference Include="..\TechnicalControl\TechnicalControl.csproj" />
   </ItemGroup>
 
 </Project>
