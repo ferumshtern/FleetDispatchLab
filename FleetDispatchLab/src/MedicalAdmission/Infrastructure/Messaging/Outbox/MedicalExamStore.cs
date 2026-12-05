@@ -3,7 +3,7 @@ using MedicalAdmission.Integration.Outgoing;
 
 namespace MedicalAdmission.Infrastructure.Messaging.Outbox;
 
-// Запис Outbox: незмінні ідентифікатор і зміст повідомлення + позначка «доставлено»
+// Запис Outbox: незмінні ідентифікатор і зміст повідомлення + позначка 'доставлено'
 public sealed record OutboxItem(Guid MessageId, string Json, bool Sent);
 
 // Зафіксований стан відправника: результат огляду і запис Outbox змінюються лише разом

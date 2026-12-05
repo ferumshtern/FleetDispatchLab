@@ -38,7 +38,7 @@ public sealed class DeliveryTests
     private static async Task<long> RevisionAsync(MemorySession session) =>
         (await session.FindAsync(TestFixture.DefaultVehicleId))!.Revision;
 
-    // Тест 0. Відмова відправника до фіксації.
+    // Тест 1. Відмова відправника до фіксації.
     // перевіряє: огляд не завершено — SaveCompleted відмовляє, і в сховищі відправника
     // не з'являється ні результат, ні запис Outbox (локальна атомарність відправника).
     [Fact]
@@ -54,7 +54,7 @@ public sealed class DeliveryTests
         Assert.Null(store.State.Outbox);       // запису Outbox немає
     }
 
-    // Тест 1. Звичайна доставка.
+    // Тест 2. Звичайна доставка.
     // перевіряє: видавець бере зафіксований запис Outbox, одержувач застосовує факт і записує Inbox,
     // після підтвердження запис Outbox позначається доставленим.
     [Fact]
@@ -74,7 +74,7 @@ public sealed class DeliveryTests
         Assert.Equal(2, await RevisionAsync(session));    // один локальний ефект
     }
 
-    // Тест 2. Повтор після втрати підтвердження.
+    // Тест 3. Повтор після втрати підтвердження.
     // перевіряє: одержувач застосував факт, але відповідь загубилась — відправник не позначає доставлення
     // і повторює той самий MessageId і зміст; одержувач за записом Inbox бачить точний повтор.
     [Fact]
@@ -101,7 +101,7 @@ public sealed class DeliveryTests
         Assert.Equal(2, await RevisionAsync(session));            // другого ефекту немає
     }
 
-    // Тест 3. Збій перед локальною фіксацією одержувача.
+    // Тест 4. Збій перед локальною фіксацією одержувача.
     // перевіряє: агрегат уже прийняв рішення, але SaveChangesAsync зірвався — не має лишитися
     // ні допуску без запису Inbox, ні запису Inbox без допуску. Наступна спроба застосовує факт один раз.
 
@@ -133,6 +133,6 @@ public sealed class DeliveryTests
         // Перевірка
         Assert.True(sender.State.Outbox!.Sent);
         Assert.Equal(1, session.InboxCount);
-        Assert.Equal(2, await RevisionAsync(session));           // рівно один ефект
+        Assert.Equal(2, await RevisionAsync(session));           
     }
 }

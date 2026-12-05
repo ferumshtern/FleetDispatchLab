@@ -10,7 +10,7 @@ public sealed class ClearanceIntakeService(
     IUnitOfWork unitOfWork,
     IClock clock)
 {
-    // Медогляд з контексту «Медичний допуск»
+    // Медогляд з контексту "Медичний допуск"
     public async Task RecordMedicalClearanceAsync(
         VehicleId vehicleId, MedicalClearance clearance, Actor medic, InboxEntry entry)
     {
